@@ -30,3 +30,7 @@ PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s . -p "test_*.py"
 These tests use generated signals only. The `parity_*` scripts compare against the team's private frozen model and skip when it is absent. Reproducing the estimate itself needs the session bundles, which are not public; see `docs/reproduce-fr1201r.md`.
 
 The iOS app builds with Xcode and `xcodegen`; see `capture/README.md`.
+
+## Licence
+
+MIT; see `LICENSE`. Third-party code under `AudioRate-analysis-ui/vendor/` keeps its own licence.
