@@ -1,0 +1,30 @@
+{
+  "data_origin": "synthetic_schema_example_not_a_native_app_export",
+  "audio": {
+    "file": "audio_A.wav",
+    "frames_written": 96000,
+    "duration_s": 2,
+    "buffers": 2,
+    "dropouts": 0,
+    "clipped_samples": 0
+  },
+  "audio_anchor": {
+    "host_time_ns": 9223372036854000001,
+    "sample_time": 480000,
+    "sample_rate": 48000,
+    "system_uptime_s": 9223372036.854
+  },
+  "schema_version": 2,
+  "bundle_id_local": "TEST_SYNTHETIC_SCHEMA_2",
+  "app_version": "test",
+  "created_at": "2026-09-24T00:00:00Z",
+  "readbacks": {
+    "session_sample_rate": 48000,
+    "input_node_sample_rate": 48000
+  },
+  "faults": [],
+  "imu": null,
+  "strap": null,
+  "ended_by": "user",
+  "error": null
+}
