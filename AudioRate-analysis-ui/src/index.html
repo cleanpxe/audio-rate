@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>AudioRate · Audio Analysis</title>
+  <style>/*__CSS__*/</style>
+</head>
+<body>
+  <aside class="rail">
+    <a class="brand" href="#top"><span class="logo">∿</span><span>AudioRate<small>ANALYSIS</small></span></a>
+    <div class="rail-label">AFTER THE RECORDING</div>
+    <nav aria-label="Analysis sections">
+      <a href="#overview"><span>01</span> Recording overview</a>
+      <a href="#compare"><span>02</span> Compare intervals</a>
+      <a href="#measurements"><span>03</span> Measurements</a>
+      <a href="#session"><span>04</span> Session files</a>
+    </nav>
+    <div class="rail-bottom"><strong>Your workflow</strong><ol><li>Record in the iPhone app</li><li>Transfer to your inbox folder</li><li>Auto-import and compare</li></ol><span class="pill">Local analysis · no upload</span></div>
+  </aside>
+  <div class="workspace" id="top">
+    <header><div class="status"><span class="dot"></span><span id="statusText" role="status" aria-live="polite">Waiting for a recording</span></div><div class="actions"><button id="openFolder">Open session folder</button><button id="openFiles" class="primary">Open WAV / M4A / ZIP ↗</button></div></header>
+    <input id="folderInput" type="file" webkitdirectory multiple hidden>
+    <input id="filesInput" type="file" accept=".wav,.m4a,.zip,.csv,.json,.sha256" multiple hidden>
+    <main>
+      <div class="page-head"><div><div class="eyebrow">POST-CAPTURE WORKBENCH</div><h1>Listen closely. Compare clearly.</h1><p>Turn saved recordings into interval plots and measurements.</p></div><div class="local-note">ORIGINALS PRESERVED<small>Local decoding · no source edits</small></div></div>
+      <section class="card auto-card" aria-labelledby="autoTitle">
+        <div class="section-head"><div><div class="eyebrow">AUTOMATIC FILE INTAKE</div><h2 id="autoTitle">A folder that feeds your dashboard.</h2></div><span class="pill" id="autoBadge">Not connected</span></div>
+        <div class="auto-controls"><label>When to import<select id="watchMode"><option value="completed">Completed sessions · ready.json</option><option value="stable">Stable audio files · quick test</option></select></label><button id="chooseWatch" class="primary">Choose auto-import folder</button><button id="scanWatch" disabled>Scan / retry</button><button id="stopWatch" disabled>Stop watching</button></div>
+        <p id="autoStatus" class="auto-status" role="status" aria-live="polite">Connect a dedicated folder on this computer. Access is read-only.</p>
+        <p id="watchHelp" class="hint">Completed-session mode checks the ready marker, file sizes and hashes before loading. The newest arrival replaces the current view.</p>
+        <div class="auto-facts"><span id="watchFolder">Folder: —</span><span id="watchLastScan">Last scan: —</span><span id="watchLastImport">Last import: —</span></div>
+        <ul id="watchArrivals" class="watch-arrivals" aria-label="Recent automatic imports"></ul>
+        <p class="hint" id="watchSupport">Checks about every 3 seconds while this tab is open and visible. Desktop Chrome/Edge is the target; one folder permission is required. Choose the folder again after a page reload.</p>
+        <details><summary>Connection notes for the app developer</summary><p class="hint">The iPhone app must save or transfer a completed session into the selected computer folder. Write each session in its own directory, close the payload files, then publish ready.json last. The handoff guide and marker helper are included in the source ZIP. No cloud upload or phone-transfer service is provided by this HTML.</p><pre id="handoffExample">Inbox/P07_2026-09-23_001/
+  audio_A.wav  (or recording.m4a)
+  metadata.json
+  events.csv
+  ready.json  ← completion manifest, written last</pre></details>
+      </section>
+      <section id="emptyState" class="empty card">
+        <div class="empty-wave" aria-hidden="true">∿</div><h2>Your recording starts the analysis.</h2>
+        <p>Drop a WAV, M4A, or session ZIP here, or open the folder exported by your iPhone app.</p>
+        <button id="emptyOpen" class="primary">Choose a recording</button>
+        <p class="hint">Select a WAV, Voice Memos M4A, or ZIP from Files.<br>M4A decoding depends on the browser’s codec support. This page analyzes saved recordings.</p>
+        <div class="preview-types"><span>Raw waveform</span><span>Normalized waveform</span><span>Frequency spectrum</span><span>Spectrogram</span><span>RMS envelope</span></div>
+      </section>
+      <div id="analysisContent" hidden>
+        <div id="warnings" class="notice" role="status"></div>
+        <section class="card" id="overview">
+          <div class="section-head"><div><div class="eyebrow">01 / THE FULL RECORDING</div><h2 id="recordingTitle">Recording overview</h2></div><span class="pill" id="integrityBadge"></span></div>
+          <div class="source-controls"><label>Audio file<select id="audioFile"></select></label><label>Analysis channel<select id="channel"></select></label><audio id="playback" controls preload="metadata" aria-label="Play original audio"></audio></div>
+          <div class="metrics"><div><span>DURATION</span><strong id="duration"></strong></div><div><span>ANALYSIS RATE</span><strong id="sampleRate"></strong></div><div><span>SOURCE FORMAT</span><strong id="audioFormat"></strong></div><div><span>SAMPLES / CHANNEL</span><strong id="sampleCount"></strong></div></div>
+          <canvas id="overviewCanvas" aria-label="Full raw waveform with interval and event markers"></canvas>
+          <p class="hint" id="waveformNote">Raw digital amplitude summarized in 100 ms min/max bins; the original samples remain in the WAV. Playback uses the original file and all channels.</p>
+          <div class="interval-controls"><label>Interval length (seconds)<input id="intervalSeconds" type="number" min="0.1" max="600" step="0.1" value="10"></label><button id="applyIntervals">Apply intervals</button><label>Normalization<select id="normalization"><option value="recording">One peak gain for this recording</option><option value="interval">Separate peak gain per interval</option></select></label></div>
+          <p class="hint" id="normalizationNote">One gain preserves amplitude differences between intervals. Normalization changes the derived view only; it is not denoising.</p>
+        </section>
+        <section id="compare">
+          <div class="section-head"><div><div class="eyebrow">02 / LOOK ACROSS TIME</div><h2>Compare intervals</h2><p class="hint">Choose up to four. Time axes are relative to each interval; raw amplitudes and spectrum scales are shared.</p></div><button id="clearSelection">Clear comparison</button></div>
+          <div class="custom-range card"><div><strong>Add an exact interval</strong><p class="hint">Useful for a clap, room tone, or exercise stage. Bounds snap to audio samples.</p></div><label>Start / s<input id="customStart" type="number" min="0" step="0.001" value="0"></label><label>End / s<input id="customEnd" type="number" min="0" step="0.001" value="10"></label><button id="addCustom">Add & compare</button></div>
+          <div id="intervalPicker" class="interval-picker" aria-label="Interval comparison selection"></div>
+          <p class="hint" id="selectionCount"></p>
+          <div id="compareEmpty" class="notice" hidden>Select at least one interval to display its plots.</div>
+          <div id="comparisonGrid" class="comparison-grid"></div>
+          <div class="plot-key"><span>Waveform / FS</span><span>Frequency / Hz</span><span>PSD / dB re FS²/Hz</span><span class="gradient"></span><span>Spectrogram −100 → −20 dB re FS²/Hz</span></div>
+        </section>
+        <section id="measurements" class="card">
+          <div class="section-head"><div><div class="eyebrow">03 / MEASURE THE SIGNAL</div><h2>Interval measurements</h2></div><button id="exportMetrics">Download measurements CSV</button></div>
+          <div class="table-scroll"><table><thead><tr><th>Compare</th><th>Interval / s</th><th>RMS / dBFS</th><th>Peak / dBFS</th><th>DC offset / FS</th><th>Near full scale</th><th>Exact zeros</th><th>Flags</th></tr></thead><tbody id="measurementRows"></tbody></table></div>
+          <p class="hint">Near full scale means |sample| ≥ 0.999; it is a clipping warning, not proof of clipping. Exact zeros do not establish silence or a dropout. CSV also includes crest factor and zero-crossing rate. None of these measurements estimates exertion or breathing rate.</p>
+          <div class="export-box"><div><h3>Take the analysis with you</h3><p class="hint">Comparison ZIP: measurements, spectra, 100 ms RMS envelopes, mapped events, plot PNGs, source hash and analysis settings. Large originals download separately.</p><label class="check"><input id="includeOriginal" type="checkbox">Include original in ZIP (up to 16 MiB)</label><button id="downloadOriginal">Download original file</button></div><button id="exportAnalysis" class="primary">Download analysis ZIP ↓</button></div>
+        </section>
+        <section id="session" class="card">
+          <div class="section-head"><div><div class="eyebrow">04 / TRACE BACK TO THE SOURCE</div><h2>Session files & event marks</h2></div><span class="pill">Imported evidence</span></div>
+          <div class="two-columns"><div><h3>Files in this import</h3><div id="fileInventory" class="file-inventory"></div><p class="hint">IMU and Polar CSV files are listed for context. This version plots audio; it does not infer sensor alignment or heart-rate reserve.</p></div><div><h3>Event marks</h3><div class="table-scroll event-table"><table><thead><tr><th>Audio time / s</th><th>Mark</th><th>Time basis</th></tr></thead><tbody id="eventRows"></tbody></table></div><p class="hint">Positions use event nanoseconds and the clock anchor for WAV sample zero. Out-of-range marks remain listed.</p></div></div>
+          <details><summary>View supplied metadata and source hash</summary><pre id="metadataView"></pre><p class="hint">These are file contents, not independently verified device readbacks. Field names can be adapted to your team’s actual export schema.</p></details>
+        </section>
+      </div>
+      <footer><span>AudioRate Analysis · v0.6.0</span><span>Saved recordings in. Reproducible measurements out.</span></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script>/*__ZIP__*/</script>
+  <script>/*__CORE__*/</script>
+  <script>/*__HASH__*/</script>
+  <script>/*__WAV_STREAM__*/</script>
+  <script>/*__M4A__*/</script>
+  <script>/*__IO__*/</script>
+  <script>/*__WATCH__*/</script>
+  <script>/*__APP__*/</script>
+</body>
+</html>

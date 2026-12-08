@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paired breath review · AudioRate</title>
+<style>
+  :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #172630; background: #f2f5f6; }
+  body { margin: 32px auto; padding: 0 20px; max-width: 1050px; }
+  h1 { font-size: 2rem; margin-bottom: 0; }
+  h2 { margin-top: 0; font-size: 1.2rem; }
+  section, fieldset { background: white; border: 1px solid #c6d1d5; border-radius: 8px; padding: 16px; margin: 16px 0; }
+  .controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; margin: 8px 0; }
+  label { display: inline-flex; flex-direction: column; gap: 4px; }
+  .check { flex-direction: row; align-items: center; }
+  button, select, input { font: inherit; }
+  button, select, input[type=number] { padding: 4px 8px; }
+  input[type=number] { width: 8ch; }
+  canvas { display: block; width: 100%; height: 120px; background: #eaf1f2; cursor: crosshair; }
+  .marks { min-height: 1.5em; color: #38535c; overflow-wrap: anywhere; }
+  .status { min-height: 1.5em; margin: 8px 0 0; }
+  .primary { background: #145d60; color: white; border: 1px solid #145d60; border-radius: 4px; }
+  .primary:disabled { background: #eaf1f2; color: #506367; border-color: #c6d1d5; }
+</style>
+<main>
+  <h1>Paired breath review</h1>
+  <p>Compare the AirPods Voice Memo and wired recording from the same run. Recordings stay in this browser.</p>
+  <fieldset>
+    <legend>Review window</legend>
+    <div class="controls">
+      <label>Condition
+        <select id="condition"><option value="rest">Rest</option><option value="post-exercise">Post-exercise</option></select>
+      </label>
+      <label>Seconds after clap <input id="delay" type="number" min="0" step="0.1" value="2"></label>
+      <label>Duration (seconds) <input id="duration" type="number" min="1" max="120" step="0.1" value="60"></label>
+      <label>Match tolerance (seconds) <input id="tolerance" type="number" min="0.01" max="2" step="0.01" value="0.5"></label>
+      <button id="align" type="button" class="primary" disabled>Align recordings</button>
+    </div>
+    <label class="check"><input id="verified" type="checkbox"> I verified AirPods were the active recording mic</label>
+    <p id="alignment" class="status" role="status">Load both files. In each waveform, select the same clap and click Set clap.</p>
+  </fieldset>
+  <div id="tracks"></div>
+  <section>
+    <h2>Breath comparison</h2>
+    <p id="report" role="status">Mark one onset per inhale in each recording, then check both as reviewed.</p>
+    <button id="download" type="button" class="primary" disabled>Download results JSON</button>
+  </section>
+</main>
+<template id="track">
+  <section>
+    <h2></h2>
+    <label>Recording file <input class="file" type="file" accept=".m4a,.wav"></label>
+    <p class="status" role="status"></p>
+    <canvas width="1050" height="120" aria-label="Waveform. Use the cursor field to enter a time."></canvas>
+    <div class="controls">
+      <label>Cursor (seconds) <input class="cursor" type="number" min="0" step="0.001" value="0" required disabled></label>
+      <button class="play" type="button" disabled>Play from cursor</button>
+      <button class="pause" type="button" disabled>Pause</button>
+      <button class="clap" type="button" disabled>Set clap</button>
+      <button class="mark" type="button" disabled>Mark inhale</button>
+      <button class="undo" type="button" disabled>Undo mark</button>
+    </div>
+    <p class="marks"></p>
+    <label class="check"><input class="reviewed" type="checkbox" disabled> Finished reviewing this recording</label>
+  </section>
+</template>
+<script src="breath-pair.js"></script>
+</html>
