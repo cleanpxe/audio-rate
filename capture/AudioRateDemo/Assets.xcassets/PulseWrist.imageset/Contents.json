@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "pulse_wrist.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

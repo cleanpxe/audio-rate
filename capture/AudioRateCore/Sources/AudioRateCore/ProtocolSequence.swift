@@ -6,7 +6,7 @@ import Foundation
 public struct ProtocolSequence: Equatable {
     private static let preStages = ["rest_start", "ref_start", "sync_start", "practice_start", "warmup_start"]   // knock/clap come from the sync card
     private static let postStages = ["bout_start", "recovery2_start", "session_end"]
-    public static let freeLabels = ["knock", "clap", "speech", "note", "aborted"]
+    public static let freeLabels = ["knock", "clap", "speech", "note", "aborted", "pulse_count", "rest_end"]
 
     private var preIndex = 0
     public private(set) var stageCount = 0
@@ -73,7 +73,7 @@ public struct ProtocolSequence: Equatable {
     }
 
     private static let knownRe = try! NSRegularExpression(
-        pattern: #"^(recording_start|rest_start|ref_start|sync_start|undo|knock|clap|practice_start|warmup_start|stage_\d+_start|rpe_\d+|recovery1_start|bout_start|rpe_bout_\d+|recovery2_start|session_end|speech|note|aborted)$"#)
+        pattern: #"^(recording_start|rest_start|ref_start|sync_start|undo|knock|clap|practice_start|warmup_start|stage_\d+_start|rpe_\d+|recovery1_start|bout_start|rpe_bout_\d+|recovery2_start|session_end|speech|note|aborted|pulse_count|rest_end)$"#)
     public static func isKnown(_ label: String) -> Bool {
         knownRe.firstMatch(in: label, range: NSRange(label.startIndex..., in: label)) != nil
     }

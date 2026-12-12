@@ -1,0 +1,111 @@
+{
+ "formula": "x[n] = round_half_even(3000 * (1 + 0.8 * sin(2 * pi * f_b * n / rate)) * u[n]), n = 0..10*rate-1; u[n] = s_n / 2^31 - 1 where s_0 = 1 and s_n = (s_{n-1} * 1664525 + 1013904223) mod 2^32 (the state is advanced before each sample); the sine argument is evaluated left to right as ((2*pi*f_b)*n)/rate in Double; all-zeros case has f_b = null. Expected values: features.hand.extract_window outputs 0, 2, 3, 5 (null = NaN).",
+ "reference": "features/hand.py extract_window",
+ "cases": [
+  {
+   "name": "fb0.2_48k",
+   "fb": 0.2,
+   "rate": 48000,
+   "first8": [
+    -1581,
+    -784,
+    25,
+    1229,
+    -2697,
+    -783,
+    1649,
+    337
+   ],
+   "sum": -309598,
+   "sum_squares": 1904246537938,
+   "breaths_per_min": 12.0,
+   "modulation_db": 17.38499471324498,
+   "centroid_hz": 1658.624134540045,
+   "high_band_dbfs": -32.152438934861806
+  },
+  {
+   "name": "fb0.4_48k",
+   "fb": 0.4,
+   "rate": 48000,
+   "first8": [
+    -1581,
+    -784,
+    25,
+    1229,
+    -2697,
+    -783,
+    1649,
+    337
+   ],
+   "sum": -422313,
+   "sum_squares": 1907504663687,
+   "breaths_per_min": 24.0,
+   "modulation_db": 17.190130379587057,
+   "centroid_hz": 1667.1187740229504,
+   "high_band_dbfs": -32.11539038041596
+  },
+  {
+   "name": "fb0.75_48k",
+   "fb": 0.75,
+   "rate": 48000,
+   "first8": [
+    -1581,
+    -784,
+    25,
+    1230,
+    -2698,
+    -783,
+    1649,
+    337
+   ],
+   "sum": 155581,
+   "sum_squares": 2001488161941,
+   "breaths_per_min": 44.44444444444444,
+   "modulation_db": 17.341796194927777,
+   "centroid_hz": 1659.2649324003505,
+   "high_band_dbfs": -31.940721221845333
+  },
+  {
+   "name": "fb0.4_16k",
+   "fb": 0.4,
+   "rate": 16000,
+   "first8": [
+    -1581,
+    -784,
+    25,
+    1230,
+    -2698,
+    -783,
+    1650,
+    337
+   ],
+   "sum": -176643,
+   "sum_squares": 634585383347,
+   "breaths_per_min": 24.0,
+   "modulation_db": 17.15340363989537,
+   "centroid_hz": 1652.6774405469366,
+   "high_band_dbfs": -27.347320412538192
+  },
+  {
+   "name": "zeros_48k",
+   "fb": null,
+   "rate": 48000,
+   "first8": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "sum": 0,
+   "sum_squares": 0,
+   "breaths_per_min": null,
+   "modulation_db": 0.0,
+   "centroid_hz": null,
+   "high_band_dbfs": -120.0
+  }
+ ]
+}

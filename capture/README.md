@@ -1,8 +1,10 @@
-# capture/ — iOS capture app (AudioRate Capture)
+# iOS apps
 
-Bespoke iOS app for data collection. Scope, module map, clock strategy, Polar SDK surface, build order and acceptance tests: **`../docs/capture-app-build-scaffold.md`**.
+The shared Xcode project contains **AudioRate Demo**, the public prototype, and **AudioRate Capture**, the study's data collection app. For the simulated workout, follow the [prototype setup guide](../docs/demo-setup.md).
 
-## What's here (Phase 0 instrument — build-order steps 2–6 complete)
+## Project layout
+
+- `AudioRateDemo/` contains the prototype's setup, workout, and summary screens. `AudioRateDemoWidgets/` provides its Live Activity. `AudioRateDemoShared/` defines the shared state and zone styles.
 
 - `AudioRateCore/` — Swift package, no iOS-only imports, tested on the Mac: `HostClock` + `AudioAnchor`, `WAVWriter`, `CaptureReadbacks.validate()` (nine hard-stop rules), `SessionMetadata` (**schema 3**), `BundlePaths` (per-role file names), `CSVWriter`, `ImuSummary`, `StrapSummary`, `SessionSetup` (code · role · placement), `ProtocolSequence` (the runbook order as data), `EventLogger`, `Checksums` + `HandoffManifest` (`checksums.sha256`, `ready.json`).
 - `AudioRateCapture/` — the iOS 17 SwiftUI app: `SetupView` (participant code, phone role A/B/C, placement, distance, experimenter initials) → `RecordingView` (one **Next: <runbook step>** button, RPE, Knock/Clap/Speech/Note/Abort) · `AudioCapture/` (session config, validation gate, host-time-anchored tap, WAV) · `Motion/MotionLogger` (raw acc + gyr 100 Hz) · `Strap/StrapClient` (Polar H10 via the SDK; seek → tap → ready; RR/ECG/ACC while recording) · `Events/EventMarks` · `SessionBundle` (closes the bundle with checksums + `ready.json`) · `CaptureSession` (one start, one stop, one `metadata.json`).
@@ -17,16 +19,12 @@ brew install xcodegen                 # once
 capture/generate.sh                   # copies Local.xcconfig.example → Local.xcconfig if missing, runs xcodegen
 open capture/AudioRateCapture.xcodeproj
 ```
-Set `DEVELOPMENT_TEAM` in `capture/Local.xcconfig` (git-ignored) to run on a phone. Simulator builds need no team.
-**Building with your own Apple ID** (Jude, Ray): set `DEVELOPMENT_TEAM` to your team ID and change `AUDIORATE_BUNDLE_ID`
-to something unique (`com.<yourname>.audiorate.capture`), since a bundle ID belongs to one team. A free personal team works, but
-its install expires after 7 days, so rebuild before a session. Needs `brew install xcodegen`. Then `./generate.sh`, open the project,
-pick your iPhone, Run, and trust the developer under Settings → General → VPN & Device Management.
+Select the **AudioRate Capture** scheme for the study app or **AudioRate Demo** for the prototype. Use an iOS 17 or later Simulator for a signing-free build. To run on a phone, set `DEVELOPMENT_TEAM` and a unique `AUDIORATE_BUNDLE_ID` in the git-ignored `capture/Local.xcconfig`, then select your device in Xcode.
 
 ### Test
 
 ```bash
-cd capture/AudioRateCore && swift test          # clock, WAV, rules, metadata, paths
+swift test --package-path capture/AudioRateCore
 python3 -m unittest eval.tests.test_check_capture
 ```
 
@@ -43,8 +41,6 @@ python3 -m unittest eval.tests.test_check_capture
    `python3 eval/session_sheet.py <bundle> --set age=… --set tanaka_hrmax=… --ratings ratings.csv` (the paper sheet).
    Generate the reference once with `python3 eval/make_reference.py` (`reference.wav` is git-ignored; `reference.json` is the timeline).
 6. Drop the bundle into a dashboard inbox (Ray's `AudioRate-analysis-ui`, *completed sessions* mode) — it imports on `ready.json`.
-
-Design: `../docs/superpowers/specs/2026-09-22-audiocapture-clock-design.md` (+ §8), `../docs/superpowers/specs/2026-09-23-motionlogger-design.md`, `../docs/superpowers/specs/2026-09-23-strapclient-design.md`, `../docs/superpowers/specs/2026-09-24-sessionbundle-events-qualification-design.md` · plans beside them under `plans/`.
 
 Polar BLE SDK via Swift Package Manager (declared in `project.yml`): `https://github.com/polarofficial/polar-ble-sdk.git`, `.upToNextMajor(from: "8.3.0")`. Plist: `NSBluetoothAlwaysUsageDescription`, `NSMicrophoneUsageDescription`, `NSMotionUsageDescription`. Background Modes: *Uses Bluetooth LE accessories*, *Audio*.
 

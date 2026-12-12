@@ -12,6 +12,19 @@ packages:
   PolarBleSdk:
     url: https://github.com/polarofficial/polar-ble-sdk.git
     from: 8.3.0
+schemes:
+  AudioRateCapture:
+    build:
+      targets:
+        AudioRateCapture: all
+  AudioRateDemo:
+    build:
+      targets:
+        AudioRateDemo: all
+    run:
+      config: Debug
+      commandLineArguments:
+        '-demoFake 1': true
 targets:
   AudioRateCapture:
     type: application
@@ -49,3 +62,79 @@ targets:
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         ITSAppUsesNonExemptEncryption: false
+  # The demo has no direct Polar SDK dependency and requests neither Bluetooth nor motion permissions.
+  # Shares the capture app's AudioCapture/ folder unedited; LiveFeed.swift is listed because MicPretest.swift uses it.
+  AudioRateDemo:
+    type: application
+    platform: iOS
+    sources:
+      # Resources/fr1201r.json (git-ignored) is bundled when it exists at ./generate.sh time; without it the app shows
+      # "Model file missing". Not a folder reference: a top-level "Resources" folder breaks an iOS app bundle.
+      - path: AudioRateDemo
+        excludes: ["Resources/.gitkeep"]
+      - path: AudioRateCapture/AudioCapture
+      - path: AudioRateCapture/Live/LiveFeed.swift
+      - path: AudioRateDemoShared                 # the Live Activity's attributes and the zone colours (also in the extension)
+    dependencies:
+      - package: AudioRateCore
+      - target: AudioRateDemoWidgets              # embedded in PlugIns/
+    configFiles:
+      Debug: Local.xcconfig
+      Release: Local.xcconfig
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        PRODUCT_BUNDLE_IDENTIFIER: $(AUDIORATE_BUNDLE_ID).demo
+        # Assets.xcassets holds only the two pulse illustrations (see AudioRateDemo/ATTRIBUTION.md); no app icon yet.
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+    info:
+      path: AudioRateDemo/Info.plist
+      properties:
+        CFBundleDisplayName: AudioRate Demo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSMicrophoneUsageDescription: "Records unprocessed breathing audio to estimate effort. Nothing is uploaded."
+        UIBackgroundModes: [audio]
+        NSSupportsLiveActivities: true
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        ITSAppUsesNonExemptEncryption: false
+  # The demo's Live Activity (lock screen and Dynamic Island). Draws what the app sends: no audio, no model file, no
+  # Polar, no networking. Embedded in AudioRateDemo only; the capture app has no extension.
+  AudioRateDemoWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: AudioRateDemoWidgets
+      - path: AudioRateDemoShared
+    dependencies:
+      - package: AudioRateCore
+    configFiles:
+      Debug: Local.xcconfig
+      Release: Local.xcconfig
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        PRODUCT_BUNDLE_IDENTIFIER: $(AUDIORATE_BUNDLE_ID).demo.widgets
+        MARKETING_VERSION: "0.1.0"                # the same two versions as the app, or the embed is refused
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+        SKIP_INSTALL: YES
+    info:
+      path: AudioRateDemoWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: AudioRate Demo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension

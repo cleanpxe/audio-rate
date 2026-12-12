@@ -4,13 +4,17 @@
 
 A phone or wired-headset microphone records breathing during cycle-ergometer exercise. Hand-built breathing and spectral measurements feed a small boosted tree (FR1201R) that estimates continuous exertion as %HRR every 5 s from the last 10 s of sound, with a Polar H10 chest strap as the reference for training and scoring.
 
-**This release is code only.** It contains no recordings, no participant data, no fitted model and no result figures. Released features, the data card and results will follow only after the re-identification audit and the instructor's written approval, per the course's ethical-research rules.
+The public release includes source code, synthetic test fixtures, and a simulated prototype walkthrough. Participant recordings and data, fitted model weights, and study results remain private.
+
+## iOS prototype
+
+AudioRate Demo walks through setup, a simulated workout with exertion zones, and a post-workout summary. The public Xcode scheme starts in synthetic mode and works without a microphone, chest strap, or model file. See the [prototype setup guide](docs/demo-setup.md) or [download the MP4 walkthrough](docs/media/audio-rate-demo.mp4).
 
 ## Layout
 
 | Folder | Holds |
 |---|---|
-| `capture/` | the iOS capture app: native-rate audio, phone motion, Polar H10 ECG / RR / ACC over BLE, event marks, checksummed session bundles |
+| `capture/` | the iOS prototype, its Live Activity extension, the iOS study capture app, and their shared Swift package |
 | `features/` | the window table (`windows.py`) and the audio measurements (`hand.py`) |
 | `labels/` | ECG-timed beats (`ecg_timed.py`) and %HRR targets (`targets.py`) |
 | `model/fr1201r/` | the 14 inputs, the boosted tree, the output filter, the held-out-by-person evaluation |
@@ -29,8 +33,8 @@ PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s . -p "test_*.py"
 
 These tests use generated signals only. The `parity_*` scripts compare against the team's private frozen model and skip when it is absent. Reproducing the estimate itself needs the session bundles, which are not public; see `docs/reproduce-fr1201r.md`.
 
-The iOS app builds with Xcode and `xcodegen`; see `capture/README.md`.
+See the [iOS build and test instructions](capture/README.md).
 
 ## Licence
 
-MIT; see `LICENSE`. Third-party code under `AudioRate-analysis-ui/vendor/` keeps its own licence.
+The project code is [MIT licensed](LICENSE). Vendored code keeps its own licence. The pulse illustrations have [separate attribution and licensing](capture/AudioRateDemo/ATTRIBUTION.md).

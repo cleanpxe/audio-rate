@@ -1,7 +1,5 @@
 // capture/Local.xcconfig.example — copy to Local.xcconfig (git-ignored) and set your team.
 // Find the ID in Xcode → Settings → Accounts, or leave empty for simulator-only builds.
 DEVELOPMENT_TEAM =
-// Bundle ID. Keep this when building with Josh's team. With your own Apple ID (a free personal team
-// works) change it to something unique, e.g. com.<yourname>.audiorate.capture — a bundle ID belongs
-// to one team. A free team's install expires after 7 days; rebuild to renew.
+// Choose a bundle ID unique to your team for device builds, e.g. com.<yourname>.audiorate.capture.
 AUDIORATE_BUNDLE_ID = com.cleanpxe.audiorate.capture

@@ -26,10 +26,10 @@ final class ProtocolSequenceTests: XCTestCase {
         XCTAssertNil(p.rpe()); XCTAssertNil(p.endStages()); XCTAssertFalse(p.canEndStages)
     }
     func testVocabulary() {
-        for l in ["recording_start", "rest_start", "ref_start", "sync_start", "undo", "knock", "clap", "practice_start", "warmup_start", "stage_3_start", "rpe_3", "recovery1_start", "bout_start", "rpe_bout_4", "recovery2_start", "session_end", "speech", "note", "aborted"] {
+        for l in ["recording_start", "rest_start", "ref_start", "sync_start", "undo", "knock", "clap", "practice_start", "warmup_start", "stage_3_start", "rpe_3", "recovery1_start", "bout_start", "rpe_bout_4", "recovery2_start", "session_end", "speech", "note", "aborted", "pulse_count", "rest_end"] {
             XCTAssertTrue(ProtocolSequence.isKnown(l), l)
         }
         for l in ["stage_start", "rpe", "Stage_1_start", "hello", ""] { XCTAssertFalse(ProtocolSequence.isKnown(l), l) }
-        XCTAssertEqual(ProtocolSequence.freeLabels, ["knock", "clap", "speech", "note", "aborted"])
+        XCTAssertEqual(ProtocolSequence.freeLabels, ["knock", "clap", "speech", "note", "aborted", "pulse_count", "rest_end"])
     }
 }

@@ -9,6 +9,6 @@ let package = Package(
     ],
     targets: [
         .target(name: "AudioRateCore"),
-        .testTarget(name: "AudioRateCoreTests", dependencies: ["AudioRateCore"]),
+        .testTarget(name: "AudioRateCoreTests", dependencies: ["AudioRateCore"], resources: [.copy("Fixtures")]),
     ]
 )

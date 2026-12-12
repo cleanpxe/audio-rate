@@ -36,7 +36,7 @@ def study_gain(port_name: str) -> float:
     n = (port_name or "").lower()
     return next((g for m, g in MIC_GAINS if m.lower() in n), DEFAULT_GAIN)
 FOLDER_RE = re.compile(r"^(TEST|P\d\d)_\d{4}-\d{2}-\d{2}(_\d{6})?$")
-LABEL_RE = re.compile(r"^(recording_start|rest_start|ref_start|sync_start|undo|knock|clap|practice_start|warmup_start|stage_\d+_start|rpe_\d+|recovery1_start|bout_start|rpe_bout_\d+|recovery2_start|session_end|speech|note|aborted)$")
+LABEL_RE = re.compile(r"^(recording_start|rest_start|ref_start|sync_start|undo|knock|clap|practice_start|warmup_start|stage_\d+_start|rpe_\d+|recovery1_start|bout_start|rpe_bout_\d+|recovery2_start|session_end|speech|note|aborted|pulse_count|rest_end)$")
 MANIFEST_SCHEMA = "audiorate-handoff-1"
 
 
