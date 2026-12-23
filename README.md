@@ -1,6 +1,6 @@
 ![Audio Rate: exercise effort from breathing audio. A waveform of breaths grows faster and louder as effort rises.](docs/media/audio-rate-banner.png)
 
-# audio-rate
+# Audio Rate: Exercise Effort from Breathing Audio
 
 **Acoustic exercise-exertion estimation from breath audio.** UIUC SE 498 (AI-Driven Intelligent Systems), Fall 2026, Prof. Yiwen Dong. Team 3 **Audio Rate**: Jude Welsch · Joshua Jimenez · Ray Chang.
 
